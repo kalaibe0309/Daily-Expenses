@@ -1,0 +1,15 @@
+## .NET Core
+*.db
+*.db-shm
+*.db-wal
+bin/
+obj/
+.vs/
+*.user
+.vscode/
+launchSettings.json
+*.nupkg
+*.snupkg
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt

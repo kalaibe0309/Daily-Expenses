@@ -1,0 +1,114 @@
+@model DailyExpenses.ViewModels.ExpenseViewModel
+@{
+    ViewData["Title"] = "Edit Expense";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex align-items-center mb-4">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm me-3">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h2 class="mb-0"><i class="bi bi-pencil me-2 text-primary"></i>Edit Expense</h2>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Expense.Id" />
+                    <input type="hidden" asp-for="Expense.CreatedAt" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Expense.Title" class="form-label fw-semibold"></label>
+                        <input asp-for="Expense.Title" class="form-control" />
+                        <span asp-validation-for="Expense.Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Expense.Amount" class="form-label fw-semibold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input asp-for="Expense.Amount" class="form-control" step="0.01" min="0.01" />
+                            </div>
+                            <span asp-validation-for="Expense.Amount" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Expense.ExpenseDate" class="form-label fw-semibold"></label>
+                            <input asp-for="Expense.ExpenseDate" class="form-control" type="date" />
+                            <span asp-validation-for="Expense.ExpenseDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Expense.CategoryId" class="form-label fw-semibold">Category</label>
+                            <select asp-for="Expense.CategoryId" asp-items="Model.Categories" class="form-select">
+                                <option value="">-- Select Category --</option>
+                            </select>
+                            <span asp-validation-for="Expense.CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Expense.PaymentMethod" class="form-label fw-semibold"></label>
+                            <select asp-for="Expense.PaymentMethod" asp-items="Model.PaymentMethods" class="form-select"></select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Expense.Description" class="form-label fw-semibold">Description</label>
+                        <textarea asp-for="Expense.Description" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Expense.Notes" class="form-label fw-semibold">Notes</label>
+                        <textarea asp-for="Expense.Notes" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>Update Expense
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="button" class="btn btn-outline-danger ms-auto"
+                                onclick="confirmDelete(@Model.Expense.Id, '@Model.Expense.Title')">
+                            <i class="bi bi-trash me-1"></i>Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title">Confirm Delete</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">Delete "<strong id="deleteExpenseName"></strong>"?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post" style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        function confirmDelete(id, name) {
+            document.getElementById('deleteExpenseName').textContent = name;
+            document.getElementById('deleteForm').action = '/Expenses/Delete/' + id;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+    </script>
+}

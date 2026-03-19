@@ -1,0 +1,168 @@
+@model IEnumerable<DailyExpenses.Models.Expense>
+@{
+    ViewData["Title"] = "Expenses";
+    var filter = ViewBag.Filter as DailyExpenses.ViewModels.ExpenseFilterViewModel ?? new DailyExpenses.ViewModels.ExpenseFilterViewModel();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-list-ul me-2 text-primary"></i>Expenses</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Add Expense
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Search</label>
+                <input type="text" name="SearchTerm" value="@filter.SearchTerm" class="form-control form-control-sm"
+                       placeholder="Title or description..." />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Category</label>
+                <select name="CategoryId" class="form-select form-select-sm">
+                    <option value="">All Categories</option>
+                    @foreach (SelectListItem item in ViewBag.Categories)
+                    {
+                        <option value="@item.Value" selected="@(filter.CategoryId?.ToString() == item.Value)">@item.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Start Date</label>
+                <input type="date" name="StartDate" value="@filter.StartDate?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">End Date</label>
+                <input type="date" name="EndDate" value="@filter.EndDate?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Sort By</label>
+                <select name="SortBy" class="form-select form-select-sm">
+                    <option value="date_desc" selected="@(filter.SortBy == "date_desc")">Date (Newest)</option>
+                    <option value="date_asc" selected="@(filter.SortBy == "date_asc")">Date (Oldest)</option>
+                    <option value="amount_desc" selected="@(filter.SortBy == "amount_desc")">Amount (High)</option>
+                    <option value="amount_asc" selected="@(filter.SortBy == "amount_asc")">Amount (Low)</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary btn-sm w-100">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results Summary -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">
+        <strong>@Model.Count()</strong> expense(s) found
+    </span>
+    <span class="fw-bold text-danger">
+        Total: $@ViewBag.TotalAmount.ToString("N2")
+    </span>
+</div>
+
+<!-- Expenses Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Payment Method</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var expense in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-medium">@expense.Title</div>
+                                    @if (!string.IsNullOrEmpty(expense.Description))
+                                    {
+                                        <small class="text-muted">@expense.Description.Substring(0, Math.Min(60, expense.Description.Length))@(expense.Description.Length > 60 ? "..." : "")</small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill" style="background-color: @(expense.Category?.Color ?? "#ccc");">
+                                        @(expense.Category?.Name ?? "Unknown")
+                                    </span>
+                                </td>
+                                <td>@expense.ExpenseDate.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <span class="text-muted small">
+                                        <i class="bi bi-@(expense.PaymentMethod == PaymentMethod.Cash ? "cash" : expense.PaymentMethod == PaymentMethod.CreditCard ? "credit-card" : "bank") me-1"></i>
+                                        @expense.PaymentMethod
+                                    </span>
+                                </td>
+                                <td class="text-end fw-bold text-danger">$@expense.Amount.ToString("N2")</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@expense.Id" class="btn btn-sm btn-outline-info me-1" title="Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@expense.Id" class="btn btn-sm btn-outline-secondary me-1" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                            onclick="confirmDelete(@expense.Id, '@expense.Title')" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                <p>No expenses found. <a asp-action="Create">Add your first expense!</a></p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title">Confirm Delete</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Delete "<strong id="deleteExpenseName"></strong>"?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post" style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function confirmDelete(id, name) {
+        document.getElementById('deleteExpenseName').textContent = name;
+        document.getElementById('deleteForm').action = '/Expenses/Delete/' + id;
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+</script>
+}

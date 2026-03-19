@@ -1,0 +1,83 @@
+@model DailyExpenses.ViewModels.ExpenseViewModel
+@{
+    ViewData["Title"] = "Add Expense";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex align-items-center mb-4">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm me-3">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h2 class="mb-0"><i class="bi bi-plus-circle me-2 text-primary"></i>Add Expense</h2>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Expense.Title" class="form-label fw-semibold"></label>
+                        <input asp-for="Expense.Title" class="form-control" placeholder="e.g., Lunch at restaurant" />
+                        <span asp-validation-for="Expense.Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Expense.Amount" class="form-label fw-semibold"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input asp-for="Expense.Amount" class="form-control" placeholder="0.00" step="0.01" min="0.01" />
+                            </div>
+                            <span asp-validation-for="Expense.Amount" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Expense.ExpenseDate" class="form-label fw-semibold"></label>
+                            <input asp-for="Expense.ExpenseDate" class="form-control" type="date" />
+                            <span asp-validation-for="Expense.ExpenseDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Expense.CategoryId" class="form-label fw-semibold">Category</label>
+                            <select asp-for="Expense.CategoryId" asp-items="Model.Categories" class="form-select">
+                                <option value="">-- Select Category --</option>
+                            </select>
+                            <span asp-validation-for="Expense.CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Expense.PaymentMethod" class="form-label fw-semibold"></label>
+                            <select asp-for="Expense.PaymentMethod" asp-items="Model.PaymentMethods" class="form-select"></select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Expense.Description" class="form-label fw-semibold">Description <span class="text-muted fw-normal">(optional)</span></label>
+                        <textarea asp-for="Expense.Description" class="form-control" rows="2"
+                                  placeholder="Brief description..."></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Expense.Notes" class="form-label fw-semibold">Notes <span class="text-muted fw-normal">(optional)</span></label>
+                        <textarea asp-for="Expense.Notes" class="form-control" rows="2"
+                                  placeholder="Any additional notes..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>Save Expense
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
